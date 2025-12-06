@@ -5,9 +5,29 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "black>=25.11.0",
-    "isort>=7.0.0",
-    "langchain>=1.1.2",
-    "langchain-openai>=1.1.0",
-    "python-dotenv>=1.2.1",
+	"langchain>=1.1.2",
+	"langchain-groq>=1.1.0",
+	"langchain-ollama>=1.0.0",
+	"langchain-openai>=1.1.0",
+	"python-dotenv>=1.2.1",
 ]
+
+[dependency-groups]
+dev = ["ruff>=0.14.8"]
+
+[tool.ruff]
+# 设置行宽 (Black 默认 88，你可以改成 100 或 120)
+line-length = 100
+
+[tool.ruff.lint]
+# 开启的规则列表
+# E: pycodestyle 错误
+# F: Pyflakes (寻找 bug)
+# I: isort (自动把 import 排序)
+ignore = ["E501"]
+select = ["E", "F", "I"]
+
+[tool.ruff.format]
+# 这里的行为和 Black 几乎一致
+quote-style = "double"
+indent-style = "space"
