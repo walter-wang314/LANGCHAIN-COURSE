@@ -1,8 +1,8 @@
 from dotenv import load_dotenv
 from langchain.agents import create_agent
-from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
+from langchain_tavily import TavilySearch
 
 # from langchain_groq import ChatGroq
 from tavily import TavilyClient
@@ -13,24 +13,8 @@ load_dotenv()
 
 tavily = TavilyClient()
 
-
-@tool
-def search(query: str) -> str:
-    """
-    Tool that searches over internet
-    Args:
-        query: The query to search for
-    Returns:
-        The search result
-    """
-    print(f"Search for {query}")
-
-    # return "Tokyo weather is sunny"
-    return tavily.search(query=query)
-
-
 llm = ChatOpenAI()
-tools = [search]
+tools = [TavilySearch()]
 agent = create_agent(model=llm, tools=tools)
 
 
@@ -40,7 +24,7 @@ def main():
     result = agent.invoke(
         {
             "messages": HumanMessage(
-                content="search for 3 job postings for an ai engineer using langchain in the bay area on linkedin and list their details"
+                content="search for 3 job postings for an ai engineer using langchain in the bay area on linkedin and list their details?"
             )
         }
     )
