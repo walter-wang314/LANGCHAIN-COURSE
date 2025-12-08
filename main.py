@@ -1,50 +1,24 @@
-from typing import List
-
 from dotenv import load_dotenv
-from langchain.agents import create_agent
-from langchain_core.messages import HumanMessage
+from langchain_classic import hub
+from langchain_classic.agents import AgentExecutor
+from langchain_classic.agents.react.agent import create_react_agent
 from langchain_openai import ChatOpenAI
 from langchain_tavily import TavilySearch
-from pydantic import BaseModel, Field
-
-# from langchain_groq import ChatGroq
-from tavily import TavilyClient
-
-# from langchain_ollama import ChatOllama
 
 load_dotenv()
 
-tavily = TavilyClient()
-
-
-class Source(BaseModel):
-    """Sche ma for a source used by the agent"""
-
-    url: str = Field(description="The URL of the source")
-
-
-class AgentResponse(BaseModel):
-    """Schema for agent response with answer and sources"""
-
-    answer: str = Field(description="The agent's answer to the query")
-    sources: List[Source] = Field(
-        default_factory=list, description="List of source used to generate th answer"
-    )
-
-
-llm = ChatOpenAI()
 tools = [TavilySearch()]
-agent = create_agent(model=llm, tools=tools, response_format=AgentResponse)
+llm = ChatOpenAI(model="gpt-4")
+react_prompt = hub.pull("hwchase17/react")
+agent = create_react_agent(llm=llm, tools=tools, prompt=react_prompt)
+agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+chain = agent_executor
 
 
 def main():
-    print("Hello from langchain-course!")
-    # result = agent.invoke({"messages": HumanMessage(content="what is the weather in Tokyo?")})
-    result = agent.invoke(
-        {
-            "messages": HumanMessage(
-                content="search for 3 job postings for an ai engineer using langchain in the bay area on linkedin and list their details?"
-            )
+    result = chain.invoke(
+        input={
+            "input": "search for 3 job postings for an ai engineer using langchain in the bay area on linkedin and list their details",
         }
     )
     print(result)
